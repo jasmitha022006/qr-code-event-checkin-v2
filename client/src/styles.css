@@ -1,0 +1,477 @@
+/* ============================================================
+   QR Check-in — visual identity
+   Grounded in the product's own world: event badges, boarding
+   passes, ticket stubs, stamped check-ins. The signature device
+   is the "stub card" — a perforated ticket edge used for events
+   and QR passes, the two places this app is literally a ticket.
+   ============================================================ */
+
+:root {
+  /* Color */
+  --ink: #14213d;
+  --ink-soft: #2a3655;
+  --paper: #eceef3;
+  --card: #ffffff;
+  --coral: #ff6b4a;
+  --coral-dark: #e8542e;
+  --cobalt: #2a4494;
+  --success: #1f9d55;
+  --success-bg: #e3f6ea;
+  --warning: #b9791a;
+  --warning-bg: #fbedd3;
+  --danger: #e1483f;
+  --danger-bg: #fce6e4;
+  --muted: #6b7280;
+  --border: #dde1e8;
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  /* Type */
+  --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+h1 { font-size: 28px; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; letter-spacing: 0; }
+
+a { color: var(--cobalt); }
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+/* ---------- Surfaces ---------- */
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.grid { display: grid; gap: 16px; }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 768px) { .grid-4, .grid-2 { grid-template-columns: 1fr; } }
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px 18px; border-radius: var(--radius-sm); border: none;
+  background: var(--coral); color: white; font-family: var(--font-body);
+  font-weight: 600; font-size: 14px; cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  text-decoration: none;
+}
+.btn:hover { background: var(--coral-dark); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.danger { background: var(--danger); }
+.btn.danger:hover { background: #c73830; }
+.btn.outline { background: transparent; color: var(--ink); border: 1.5px solid var(--border); }
+.btn.outline:hover { border-color: var(--ink); background: transparent; }
+
+/* ---------- Forms ---------- */
+
+.input {
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 12px;
+  font-family: var(--font-body); background: var(--card); color: var(--ink);
+}
+.input:focus {
+  outline: none; border-color: var(--cobalt);
+  box-shadow: 0 0 0 3px rgba(42, 68, 148, 0.12);
+}
+
+/* ---------- Navbar ---------- */
+
+.navbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 28px; background: var(--ink); border-bottom: 3px solid var(--coral);
+}
+.navbar a {
+  color: #cfd6e8; text-decoration: none; margin-left: 22px;
+  font-size: 14px; font-weight: 500; transition: color 0.15s;
+}
+.navbar a:hover { color: #ffffff; }
+.navbar .btn.outline { border-color: #3d4a70; color: #cfd6e8; }
+.navbar .btn.outline:hover { border-color: var(--coral); color: #ffffff; }
+
+.brand {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--font-display); font-weight: 700; font-size: 18px;
+  color: #ffffff; text-decoration: none; letter-spacing: -0.01em;
+}
+
+/* ---------- Stat cards ---------- */
+
+.stat-card {
+  text-align: left; position: relative; overflow: hidden;
+  padding-left: 20px;
+}
+.stat-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--coral);
+}
+.stat-card h2 {
+  margin: 0; font-family: var(--font-mono); font-size: 26px; font-weight: 600;
+  color: var(--ink);
+}
+.stat-card p {
+  margin: 4px 0 0; color: var(--muted); font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+
+/* ---------- Ticket stub (signature element) ----------
+   Used for event cards and QR passes: a dashed perforation with
+   punched notches, echoing a torn boarding-pass / ticket stub. */
+
+.stub-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; position: relative;
+}
+.stub-card__head {
+  padding: 18px 20px 16px;
+}
+.stub-card__perf {
+  position: relative; height: 0; border-top: 2px dashed var(--border);
+  margin: 0 20px;
+}
+.stub-card__perf::before, .stub-card__perf::after {
+  content: ''; position: absolute; top: -9px; width: 18px; height: 18px;
+  background: var(--paper); border-radius: 50%;
+}
+.stub-card__perf::before { left: -29px; }
+.stub-card__perf::after { right: -29px; }
+.stub-card__body {
+  padding: 16px 20px 20px;
+}
+
+/* ---------- Tables ---------- */
+
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; padding: 10px; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--muted); border-bottom: 2px solid var(--border);
+}
+td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
+
+/* ---------- Badges ---------- */
+
+.badge {
+  padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.03em;
+}
+.badge.present { background: var(--success-bg); color: var(--success); }
+.badge.late { background: var(--warning-bg); color: var(--warning); }
+.badge.pending { background: #eef0f4; color: var(--muted); }
+.badge.upcoming { background: #e5eafb; color: var(--cobalt); }
+.badge.ongoing { background: var(--success-bg); color: var(--success); }
+.badge.closed { background: #eef0f4; color: var(--muted); }
+
+.error-text { color: var(--danger); font-size: 13px; margin-bottom: 10px; }
+
+.auth-box {
+  max-width: 400px; margin: 64px auto; position: relative;
+}
+.auth-box.card { border-top: 3px solid var(--coral); }
+
+/* ---------- QR Scanner Widget ---------- */
+.qr-scanner-widget {
+  width: 100%;
+}
+
+.qr-scanner-tabs {
+  display: flex;
+  background: var(--paper);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.qr-scanner-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.qr-scanner-tab:hover {
+  color: var(--ink);
+}
+
+.qr-scanner-tab.active {
+  background: var(--card);
+  color: var(--coral);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.qr-camera-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.qr-stopped-box {
+  padding: 32px 20px;
+  text-align: center;
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+  width: 100%;
+}
+
+.qr-icon-placeholder {
+  font-size: 32px;
+  margin-bottom: 4px;
+}
+
+.qr-dropzone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 36px 20px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--paper);
+  transition: all 0.2s ease;
+}
+
+.qr-dropzone:hover, .qr-dropzone.dragover {
+  border-color: var(--coral);
+  background: rgba(255, 107, 74, 0.04);
+}
+
+.qr-dropzone.loading {
+  cursor: wait;
+  opacity: 0.8;
+}
+
+.qr-alert {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.qr-alert.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid rgba(225, 72, 63, 0.2);
+}
+
+.btn.danger-outline {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn.danger-outline:hover {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+}
+
+.qr-loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(255, 107, 74, 0.2);
+  border-top-color: var(--coral);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Share Modal (Photo 2) ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-card {
+  background: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 500px;
+  padding: 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+  max-height: 92vh;
+  overflow-y: auto;
+  position: relative;
+  animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+
+.modal-close-btn:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.share-input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.share-input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  outline: none;
+}
+
+.share-input:focus {
+  border-color: var(--cobalt);
+}
+
+.share-buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 16px 0 10px;
+}
+
+.btn-whatsapp {
+  background: #25D366;
+  color: white;
+  border: none;
+  font-weight: 600;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-whatsapp:hover {
+  background: #20ba59;
+}
+
+.btn-share-alt {
+  background: #ffffff;
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  font-weight: 600;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-share-alt:hover {
+  border-color: var(--ink);
+  background: var(--paper);
+}
+
+.qr-flyer-box {
+  background: #f1f4f9;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.qr-code-white-card {
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 12px;
+  display: inline-block;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  margin: 14px 0 12px;
+}
